@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refine AI.ken</title>
+<style>
+@font-face { font-family: "Space Grotesk"; src: url("../fonts/SpaceGrotesk-Medium.ttf") format("truetype"); font-weight: 500; }
+:root {
+  --a: #FF5A1F; --t: #ECEDF0; --bg: #131418; --s: #1A1B20; --s2: #1E2026; --l: #22242A; --b: #26282E;
+  --b2: #2E3139; --b3: #3A3D46; --m: #9A9DA6; --d: #6C6F78; --so: #C9CBD1; --off: #5A5D66; --v: #0E0F12;
+  --g: #4CC38A; --r: #FF6B6B; --h: "Space Grotesk", "Segoe UI Semibold", "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--t); overflow: hidden;
+  font: 13px/1.4 "Segoe UI", Inter, system-ui, sans-serif; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+input, textarea { font: inherit; color: var(--t); }
+a { color: #FF8A5C; }
+.hidden { display: none !important; }
+.row { display: flex; align-items: center; gap: 8px; }
+.grow { flex: 1 1 auto; min-width: 0; }
+.nogap .row > * + * { margin-left: 8px; }
+.app { display: flex; flex-direction: column; height: 100%; }
+
+/* encabezado */
+header { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 20px; border-bottom: 1px solid var(--l); min-height: 60px; }
+.nogap header > * + * { margin-left: 12px; }
+.brand { font-family: var(--h); font-weight: 500; font-size: 18px; letter-spacing: -.01em; white-space: nowrap; }
+.brand small { font: 400 12px "Segoe UI", sans-serif; letter-spacing: 0; color: var(--d); }
+.beta { font-size: 10px; font-weight: 600; letter-spacing: .06em; padding: 2px 7px; border-radius: 9px; border: 1px solid var(--b3); color: var(--so); }
+.slash { color: var(--d); }
+#scene { color: var(--so); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px; }
+#coins { display: flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 17px; background: var(--s2); border: 1px solid var(--b2);
+  white-space: nowrap; cursor: pointer; }
+#coins i { width: 7px; height: 7px; border-radius: 4px; background: var(--g); margin-right: 8px; flex: none; }
+#coins b { font-weight: 600; margin-right: 4px; }
+#coins span { color: var(--m); }
+#reload { flex: none; width: 34px; height: 34px; border-radius: 17px; background: var(--s2); border: 1px solid var(--b2); padding: 0;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--so); }
+.nogap header > #reload { margin-left: 6px; }
+#reload:hover { border-color: var(--b3); color: var(--t); }
+#reload svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#reload.spin { color: var(--a); } #reload.spin svg { animation: rkspin .8s linear infinite; }
+#reload.ok { color: var(--g); }
+@keyframes rkspin { to { transform: rotate(360deg); } }
+.tab { height: 34px; padding: 0 14px; border: 0; border-radius: 17px; background: transparent; color: var(--so); font-size: 12px; font-weight: 600; }
+.tab:hover { background: var(--s2); color: var(--t); }
+.tab.on { background: var(--t); color: var(--bg); }
+
+.body { flex: 1 1 auto; display: flex; min-height: 0; }
+aside { flex: none; width: 376px; display: flex; flex-direction: column; border-right: 1px solid var(--l); min-height: 0; }
+.page { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.scroll { flex: 1 1 auto; overflow-y: auto; padding: 14px 10px 14px 14px; }
+.scroll > * + * { margin-top: 10px; }
+::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-thumb { background: var(--b2); border-radius: 4px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* tarjetas */
+.card { background: var(--s); border: 1px solid var(--b); border-radius: 12px; }
+.ch { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; user-select: none; }
+.ch.static { cursor: default; }
+.nogap .ch > * + * { margin-left: 10px; }
+.num { font-family: var(--h); font-size: 12px; color: var(--a); }
+.ttl { font-family: var(--h); font-weight: 500; font-size: 15px; }
+.sum { font-size: 12px; color: var(--m); white-space: nowrap; }
+.chev { width: 14px; height: 14px; fill: none; stroke: var(--m); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; flex: none; }
+.card.open .chev { transform: rotate(180deg); }
+.cb { display: none; padding: 0 14px 14px; }
+.card.open .cb { display: block; }
+.cb > * + * { margin-top: 9px; }
+.mini { width: 40px; height: 26px; border-radius: 4px; background: var(--bg) center/cover no-repeat; border: 1px solid var(--b); flex: none; }
+label.ck { display: flex; align-items: center; cursor: pointer; }
+label.ck input { margin: 0 8px 0 0; }
+input[type=checkbox], input[type=radio] { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin: 0; flex: none; cursor: pointer;
+  border: 1.2px solid var(--b3); background: var(--bg); border-radius: 4px; position: relative; }
+input[type=radio] { border-radius: 50%; }
+input[type=checkbox]:checked, input[type=radio]:checked { background: var(--a); border-color: var(--a); }
+input[type=checkbox]:checked::after { content: ""; position: absolute; left: 4.5px; top: 1.5px; width: 4px; height: 8px; border: solid var(--bg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+input[type=radio]:checked::after { content: ""; position: absolute; left: 4px; top: 4px; width: 6px; height: 6px; border-radius: 3px; background: var(--bg); }
+input:disabled, input:disabled + span { opacity: .45; cursor: default; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 7px 10px; padding-left: 24px; color: var(--so); font-size: 12px; }
+.indent { padding-left: 24px; }
+.txt { height: 34px; width: 100%; padding: 0 10px; background: var(--bg); border: 1px solid var(--b2); border-radius: 8px; outline: none; }
+.txt:focus { border-color: var(--a); }
+.txt:disabled { color: var(--off); border-color: var(--b); }
+.sq { width: 28px; height: 28px; flex: none; display: flex; align-items: center; justify-content: center; padding: 0; background: #262830; border: 1px solid var(--b2); border-radius: 6px; }
+.sq:hover:not(:disabled) { border-color: var(--b3); }
+.sq svg { width: 16px; height: 16px; fill: none; stroke: var(--so); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sq:disabled svg { stroke: var(--off); }
+
+/* entorno */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-gap: 6px; }
+.tile { height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 2px; border-radius: 10px;
+  font-size: 12px; font-weight: 500; background: var(--bg); color: var(--t); border: 1px solid var(--b); }
+.tile svg { width: 20px; height: 20px; margin-bottom: 5px; fill: none; stroke: var(--so); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tile:hover:not(:disabled) { border-color: var(--b3); }
+.tile.on { background: rgba(255,90,31,.12); border-color: var(--a); }
+.tile.on svg { stroke: var(--a); }
+.tile:disabled { color: var(--off); }
+.tile:disabled svg { stroke: var(--off); }
+.tile:disabled.on { background: var(--bg); border-color: var(--b); }
+.dashed { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 8px; background: var(--bg); border: 1px dashed var(--b3); }
+.nogap .dashed > * + * { margin-left: 8px; }
+.sthumb { width: 44px; height: 30px; border-radius: 4px; background: #2B3A2B center/cover no-repeat; flex: none; }
+#siteName { font-size: 12px; color: var(--so); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ghost { height: 28px; padding: 0 10px; background: #262830; border: 1px solid var(--b2); border-radius: 6px; font-size: 12px; flex: none; }
+.ghost:hover:not(:disabled) { border-color: var(--b3); }
+.ghost:disabled { color: var(--off); }
+
+/* luz y hora */
+.switch { position: relative; width: 38px; height: 22px; padding: 0; border: 0; border-radius: 11px; background: var(--b3); flex: none; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 8px; background: #fff; transition: left .15s; }
+.switch.on { background: var(--a); }
+.switch.on::after { left: 19px; }
+.clock { font-family: var(--h); font-weight: 500; font-size: 30px; letter-spacing: -.02em; line-height: 1; }
+#momentName { color: var(--m); margin-left: 10px; }
+svg#dial { width: 100%; height: 112px; display: block; cursor: pointer; touch-action: none; }
+.chips { display: flex; flex-wrap: wrap; margin: -2.5px; }
+.chip { height: 28px; padding: 0 10px; margin: 2.5px; border-radius: 14px; font-size: 12px; background: var(--bg); color: var(--so); border: 1px solid var(--b); }
+.chip:hover { border-color: var(--b3); }
+.chip.on { background: rgba(255,90,31,.12); color: #FFB088; border-color: var(--a); }
+#final { margin: 0; font-size: 11.5px; line-height: 1.5; color: #8A8D96; }
+
+/* variación */
+.seg { display: flex; background: var(--bg); border: 1px solid var(--b2); border-radius: 16px; padding: 2px; flex: none; }
+.pill { height: 26px; padding: 0 11px; border: 0; border-radius: 13px; font-size: 12px; font-weight: 600; background: transparent; color: var(--so); }
+.pill + .pill { margin-left: 2px; }
+.pill.on { background: var(--t); color: var(--bg); }
+.ipill { width: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.ipill svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+#seed { height: 34px; padding: 0 10px; background: var(--bg); border: 1px solid var(--a); border-radius: 8px; outline: none; font-family: var(--h); font-size: 15px; letter-spacing: .04em; }
+.hint { font-size: 12px; color: var(--m); }
+.round14 { height: 28px; padding: 0 10px; background: var(--bg); border: 1px solid var(--b2); border-radius: 14px; font-size: 12px; flex: none; }
+.round14:disabled { color: var(--off); }
+
+/* pie */
+.foot { flex: none; padding: 14px 14px 12px; border-top: 1px solid var(--l); }
+.foot > * + * { margin-top: 10px; }
+.foot.row > * + * { margin-top: 0; }
+.foot.row { gap: 6px; }
+.res { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 4px; padding: 3px; border-radius: 10px; background: var(--s); border: 1px solid var(--b); }
+.res button { height: 32px; border: 0; border-radius: 7px; font-family: var(--h); font-weight: 500; font-size: 14px; background: transparent; color: var(--so); }
+.res button.on { background: var(--t); color: var(--bg); }
+#go { width: 100%; height: 48px; border: 0; border-radius: 12px; font-size: 15px; font-weight: 600; background: var(--a); color: var(--bg); }
+#go:hover { background: #FF6D38; }
+#go.busy { background: #262830; color: var(--t); border: 1px solid var(--b3); }
+#go:disabled { background: #2A2C33; color: var(--d); }
+#goWeb { width: 100%; height: 32px; margin-top: 8px; }
+#goWeb.on { border-color: var(--a); }
+/* guía «generar en la web» */
+#webBox { left: 16px; transform: none; bottom: 16px; width: 470px; max-width: calc(100% - 32px); flex-direction: column; align-items: stretch;
+  padding: 12px 14px 14px; border-radius: 12px; background: var(--s); border: 1px solid var(--b); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+#webBox .wh { display: flex; align-items: center; margin-bottom: 8px; }
+#webBox .wh .num { margin-right: 10px; } #webBox .wh .ttl { flex: 1 1 auto; }
+#webBox .x { width: 24px; height: 24px; padding: 0; border: 1px solid var(--b2); border-radius: 6px; background: #262830; }
+#webBox .x svg { width: 12px; height: 12px; stroke: var(--so); stroke-width: 2; stroke-linecap: round; }
+#webBox p { margin: 0 0 8px; font-size: 12px; color: var(--m); }
+#webBox .st { display: flex; align-items: center; font-size: 12px; color: var(--so); margin-bottom: 8px; }
+#webBox .st span { flex: 1 1 auto; margin-right: 10px; }
+#webWait { display: flex; align-items: center; font-size: 12px; color: var(--m); margin: 4px 0 10px; }
+#webWait i { width: 7px; height: 7px; border-radius: 4px; background: #E0B050; margin-right: 8px; flex: none; animation: pulse 1.4s infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+#webBox .acts { display: flex; } #webBox .acts > * + * { margin-left: 6px; }
+#goHint { display: block; text-align: center; }
+
+/* páginas historial / cuenta */
+.ptitle { font-family: var(--h); font-weight: 500; font-size: 15px; margin: 0; }
+.hlist > * + * { margin-top: 8px; }
+.hi { display: flex; align-items: center; width: 100%; padding: 6px; background: var(--s); border: 1px solid var(--b); border-radius: 10px; color: var(--t); text-align: left; }
+.hi:hover { border-color: var(--b3); }
+.hi.sel { border-color: var(--a); background: rgba(255,90,31,.08); }
+.hi img { width: 96px; height: 60px; object-fit: cover; border-radius: 6px; margin-right: 10px; flex: none; background: var(--bg); }
+.hi b { display: block; font-weight: 600; font-size: 12px; }
+.hi span { display: block; font-size: 12px; color: var(--m); }
+.lbl { color: var(--so); display: block; margin-bottom: 6px; }
+.sec { height: 36px; padding: 0 12px; background: var(--s2); border: 1px solid var(--b2); border-radius: 8px; flex: none; }
+.sec:hover { border-color: var(--b3); }
+.wide { width: 100%; }
+.primary { width: 100%; height: 42px; border: 0; border-radius: 10px; font-weight: 600; background: var(--a); color: var(--bg); }
+.primary:hover { background: #FF6D38; }
+.link { padding: 0; border: 0; background: transparent; color: #FF8A5C; }
+.link:hover { color: #FFB088; }
+.links .link { margin-right: 14px; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 4px; margin-right: 7px; vertical-align: 1px; }
+
+/* visor */
+main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; padding: 18px 22px 14px; background: var(--v); }
+main > * + * { margin-top: 12px; }
+.vseg { display: flex; background: var(--s); border: 1px solid var(--b); border-radius: 18px; padding: 3px; }
+.vseg button { height: 30px; padding: 0 14px; border: 0; border-radius: 15px; font-size: 12px; font-weight: 600; background: transparent; color: var(--so); }
+.vseg button + button { margin-left: 2px; }
+.vseg button.on { background: var(--t); color: var(--bg); }
+.vseg button:disabled { color: var(--off); background: transparent; }
+.rb { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; padding: 0; background: var(--s); border: 1px solid var(--b); border-radius: 19px; flex: none; }
+.rb:hover:not(:disabled) { background: var(--s2); border-color: var(--b3); }
+.rb svg { width: 18px; height: 18px; fill: none; stroke: var(--t); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rb:disabled svg { stroke: var(--off); }
+#viewer { flex: 1 1 auto; position: relative; min-height: 200px; }
+#stage { position: absolute; overflow: hidden; border-radius: 14px; background: #000; user-select: none; touch-action: none; }
+#stage img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+#split { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--a); pointer-events: none; }
+#split i { position: absolute; top: 50%; left: -16px; width: 34px; height: 34px; margin-top: -17px; border-radius: 17px; background: var(--a); display: flex; align-items: center; justify-content: center; }
+#split svg { width: 16px; height: 16px; fill: none; stroke: var(--bg); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ptag { position: absolute; bottom: 14px; padding: 4px 10px; border-radius: 12px; background: rgba(14,15,18,.72); font-size: 11.5px; font-weight: 500; pointer-events: none; }
+#empty { position: absolute; left: 0; right: 0; top: 50%; margin-top: -60px; text-align: center; color: var(--m); }
+#empty svg { width: 56px; height: 56px; opacity: .18; display: block; margin: 0 auto 12px; }
+#empty small { display: block; color: var(--d); font-size: 12px; margin-top: 4px; }
+.ov { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; max-width: 80%; }
+#busyBox { min-width: 300px; padding: 9px 14px; border-radius: 12px; background: rgba(19,20,24,.62); border: 1px solid rgba(255,255,255,.06); }
+#busyBox > svg { width: 18px; height: 18px; margin-right: 10px; flex: none; }
+.bt { display: flex; justify-content: space-between; } .bt b { font-weight: 600; } .bt span { color: var(--m); margin-left: 16px; }
+.bar { height: 4px; border-radius: 2px; background: var(--b2); overflow: hidden; margin: 7px 0; }
+.bar i { display: block; height: 4px; border-radius: 2px; background: var(--a); width: 5%; transition: width .4s; }
+.bar.ind i { width: 30%; animation: slide 1.2s infinite ease-in-out; }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+#errBox { min-width: 420px; padding: 12px 10px 12px 16px; border-radius: 14px; background: rgba(36,16,18,.94); border: 1px solid #7A2A2E; align-items: flex-start; }
+#errBox > svg { width: 34px; height: 34px; margin-right: 14px; flex: none; align-self: center; }
+#errBox b { display: block; color: #FFB3B3; font-weight: 600; }
+#errText { color: #E6C2C2; font-size: 12px; margin: 3px 0; user-select: text; }
+#errBox .x { width: 24px; height: 24px; padding: 0; border: 0; background: transparent; flex: none; margin-left: 8px; }
+#errBox .x svg { width: 14px; height: 14px; stroke: #E6C2C2; stroke-width: 2; stroke-linecap: round; }
+.status { display: flex; align-items: center; font-size: 12px; color: var(--m); min-height: 20px; }
+.status > svg { width: 18px; height: 18px; flex: none; margin-right: 8px; }
+#status { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#status.err { color: #FF8C8C; }
+#meta { white-space: nowrap; margin-left: 18px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { transform-origin: 12px 12px; animation: spin 3s linear infinite; }
+.spin.fast { animation-duration: 1.4s; }
+.hand { transform-origin: 12px 12px; animation: spin 2.4s linear infinite; }
+
+/* hoja de ajustes */
+.sheet { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,.55); display: none; z-index: 20; }
+.sheet.show { display: block; }
+.sheet .box { position: absolute; left: 50%; top: 40px; bottom: 40px; width: 560px; max-width: 94%; margin-left: -280px; overflow: auto; background: var(--bg);
+  border: 1px solid var(--b2); border-radius: 14px; padding: 18px; }
+.form { display: grid; grid-template-columns: auto 1fr; grid-gap: 8px 10px; align-items: center; }
+.form span { color: var(--so); }
+textarea.txt { height: 54px; padding: 8px 10px; resize: vertical; }
+details summary { cursor: pointer; color: var(--so); margin: 12px 0 8px; }
+#bigSheet .box { left: 20px; right: 20px; top: 20px; bottom: 20px; width: auto; max-width: none; margin-left: 0; display: flex; flex-direction: column; background: var(--v); }
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true" style="flex:none"><path d="M28 8 H16 a8 8 0 0 0 -8 8 v32 a8 8 0 0 0 8 8 H28 Z" fill="none" stroke="#ECEDF0" stroke-width="5"/><path d="M34 6 H48 a10 10 0 0 1 10 10 v32 a10 10 0 0 1 -10 10 H34 Z" fill="#FF5A1F"/></svg>
+  <span class="brand">Refine AI<small>.ken</small></span>
+  <span class="beta" id="badge" title="Versión en prueba: puede tener errores. Cuéntanos si algo falla.">BETA</span>
+  <span class="slash">/</span><span id="scene"></span>
+  <span class="grow"></span>
+  <span id="coins" title="Créditos de RunningHub · clic para actualizar"><i></i><span>…</span></span>
+  <button id="reload" title="Actualizar créditos" aria-label="Actualizar créditos"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1 -2.05 -4.95 M19 4v4h-4"/></svg></button>
+  <button class="tab on" data-tab="crear">Crear</button><button class="tab" data-tab="historial">Historial</button><button class="tab" data-tab="cuenta">Cuenta</button>
+</header>
+
+<div class="body">
+<aside>
+  <!-- CREAR -->
+  <div class="page" id="pCrear">
+    <div class="scroll">
+      <section class="card" id="cBase">
+        <div class="ch" data-toggle="cBase"><span class="num">01</span><span class="ttl">Imagen base</span><span class="grow"></span>
+          <span class="mini" id="thumb" title=""></span><span class="sum" id="srcSum">Vista activa</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+        <div class="cb">
+          <label class="ck"><input type="radio" name="src" value="view" checked><span>Vista activa de SketchUp</span></label>
+          <div class="opts" id="capOpts">
+            <label class="ck" title="Apaga las sombras de SketchUp solo durante la captura"><input type="checkbox" id="oShadow" checked><span>Sin sombras</span></label>
+            <label class="ck" title="Oculta ejes, guías, textos, cotas y planos de sección"><input type="checkbox" id="oClean" checked><span>Sin ejes ni guías</span></label>
+            <label class="ck" title="Oculta aristas y perfiles: la IA no las confunde con líneas reales"><input type="checkbox" id="oEdges" checked><span>Sin aristas</span></label>
+          </div>
+          <label class="ck"><input type="radio" name="src" value="file"><span>Imagen propia (archivo o Ctrl+V)</span></label>
+          <div class="row indent"><input type="text" id="file" class="txt grow" placeholder="Elige un PNG o JPG…">
+            <button class="sq" id="bBrowse" title="Elegir imagen"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg></button></div>
+        </div>
+      </section>
+
+      <section class="card open" id="cCtx">
+        <div class="ch" data-toggle="cCtx"><span class="num">02</span><span class="ttl">Entorno</span><span class="grow"></span>
+          <span class="sum" id="ctxSum"></span>
+          <button class="switch on" id="ctxOn" title="Apagado: no se agrega entorno ni vista de cámara. Con «Luz y hora» también apagada, queda solo el prompt base" aria-label="Agregar entorno"></button></div>
+        <div class="cb" id="ctxBody">
+          <div class="row" style="margin-bottom:10px"><span class="grow" style="color:var(--so);font-size:12px">Vista de la cámara</span>
+            <div class="seg" id="viewMode"><button class="pill ipill on" data-v="pie" title="A pie · cámara a la altura de una persona" aria-label="A pie"><svg viewBox="0 0 24 24"><path d="M10.2 4.6a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0 M12 8v6 M8.5 10.6l3.5-1.8 3.5 1.8 M9.6 20l2.4-6 2.4 6 M4 21h16"/></svg></button><button class="pill ipill" data-v="elevada" title="Elevada · cámara alta (piso alto, poste): se ve el horizonte" aria-label="Elevada"><svg viewBox="0 0 24 24"><path d="M2.5 7.5c2-2.4 4-3.5 6.5-3.5s4.5 1.1 6.5 3.5c-2 2.4-4 3.5-6.5 3.5s-4.5-1.1-6.5-3.5z M7.8 7.5a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0 M12.5 12.5l6.5 6.5 M14.5 19.5h5v-5"/></svg></button><button class="pill ipill" data-v="dron" title="Dron · vista aérea: el entorno se ve desde arriba" aria-label="Dron"><svg viewBox="0 0 24 24"><path d="M9.5 9.5h5v5h-5z M9.5 9.5L6.6 6.6 M14.5 9.5l2.9-2.9 M9.5 14.5l-2.9 2.9 M14.5 14.5l2.9 2.9 M2.6 5a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0 M16.6 5a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0 M2.6 19a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0 M16.6 19a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0"/></svg></button></div></div>
+          <div class="tiles" id="ctx"></div>
+          <label class="ck" title="Pon el edificio en el terreno de una foto del sitio"><input type="checkbox" id="siteOn"><span>Usar una foto real del lugar</span></label>
+          <div class="dashed" id="siteBox">
+            <span class="sthumb" id="sthumb"></span><span id="siteName" class="grow">Elige o pega una foto</span>
+            <input type="hidden" id="siteFile">
+            <button class="ghost" id="bSite">Elegir</button>
+            <button class="sq" id="bSitePaste" title="Pegar foto del lugar copiada"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card open" id="cHour">
+        <div class="ch" data-toggle="cHour"><span class="num">03</span><span class="ttl">Luz y hora</span><span class="grow"></span>
+          <button class="switch" id="hourOn" title="Apagado: se mantiene la luz y el cielo de la imagen base" aria-label="Cambiar la hora"></button></div>
+        <div class="cb" id="hourBody">
+          <div><span class="clock" id="clock">10:00</span><span id="momentName"></span></div>
+          <svg id="dial" viewBox="0 0 320 112" role="img" aria-label="Hora del día"></svg>
+          <div class="chips" id="chips"></div>
+        </div>
+      </section>
+
+      <section class="card open" id="cPrompt">
+        <div class="ch" data-toggle="cPrompt"><span class="num">04</span><span class="ttl">Indicaciones</span><span class="grow"></span>
+          <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+        <div class="cb">
+          <input type="text" id="extra" class="txt" placeholder="En inglés: add trees, add people…" aria-label="Agregar al prompt">
+          <p id="final" title="Prompt que se enviará. El prompt base se cambia en Cuenta > Ajustes avanzados"></p>
+        </div>
+      </section>
+
+      <section class="card open">
+        <div class="ch static"><span class="num">05</span><span class="ttl">Variación</span><span class="grow"></span>
+          <div class="seg" id="seedMode"><button class="pill on" data-v="random">Aleatoria</button><button class="pill" data-v="fixed">Fija</button></div></div>
+        <div class="cb" style="padding-bottom:12px">
+          <div id="fixedBox">
+            <div class="row"><span style="color:var(--so)">Número</span><input type="text" inputmode="numeric" id="seed" class="grow" value="1" maxlength="6"></div>
+            <div class="hint" style="margin-top:8px">Con el mismo número y la misma imagen sale el mismo resultado: sirve para probar cambios de prompt.</div>
+          </div>
+          <div class="row" id="randomBox"><span class="hint grow" id="seedHint">Cada render usa una al azar.</span>
+            <button class="round14" id="bKeep" title="Repite el último resultado en el próximo render">Fijar la última</button></div>
+        </div>
+      </section>
+    </div>
+    <div class="foot">
+      <div class="res" id="res"><button data-v="1K" title="Rápido y económico">1K</button><button data-v="2K" class="on" title="Equilibrio calidad / costo">2K</button><button data-v="4K" title="Máximo detalle: tarda más y cuesta más créditos">4K</button></div>
+      <button id="go">Generar render</button>
+      <button class="ghost" id="goWeb" title="Con la API solo se gastan créditos pagados. En la web de RunningHub también sirven los gratuitos: el panel copia la imagen y el prompt, abre tu flujo y trae el render cuando lo descargas.">Generar en la web · créditos gratis</button>
+      <span class="hint" id="goHint"></span>
+    </div>
+  </div>
+
+  <!-- HISTORIAL -->
+  <div class="page hidden" id="pHistorial">
+    <div class="scroll">
+      <p class="ptitle">Historial</p>
+      <div class="hint" id="hCount" style="margin-top:4px">Compartido entre 3ds Max, SketchUp y Revit</div>
+      <div class="hlist" id="hList"></div>
+    </div>
+    <div class="foot row" style="padding:12px 14px">
+      <button class="ghost" id="hSeed" title="Fija este número de variación en «Crear»">Usar variación</button>
+      <button class="ghost" id="hBase" title="Usa la imagen base de esta generación">Reusar base</button>
+      <button class="ghost" id="hDel" title="Lo quita del historial (no borra los archivos)">Quitar</button>
+    </div>
+  </div>
+
+  <!-- CUENTA -->
+  <div class="page hidden" id="pCuenta">
+    <div class="scroll">
+      <p class="ptitle">Cuenta de RunningHub</p>
+      <div class="hint">Solo se hace una vez y sirve en 3ds Max, SketchUp y Revit. Tus créditos siguen en RunningHub: el plugin solo usa tu API key para enviar los renders.</div>
+      <div class="links"><button class="link" data-url="site">Abrir RunningHub</button><button class="link" data-url="api_key">Ver mi API key</button><button class="link" data-url="workspace">Abrir mi workspace</button></div>
+      <div><span class="lbl">API key</span>
+        <div class="row"><input type="password" id="aKey" class="txt grow" placeholder="Pega tu API key de RunningHub" autocomplete="off" spellcheck="false">
+          <button class="sec" id="aPaste">Pegar</button>
+          <button class="sq" id="aEye" title="Mostrar u ocultar la clave"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      <div><span class="lbl">Workflow ID</span>
+        <div class="row"><input type="text" id="aWf" class="txt grow" placeholder="ID o dirección …/workflow/2114…"><button class="sec" id="aWfPaste">Pegar</button></div></div>
+      <div class="hint">Sube <i>Refine AI.ken Contextos API.json</i> a tu workspace, pulsa <b>Guardar</b> y córrelo <b>una vez</b> desde la web (con una imagen en los dos nodos de imagen). Luego copia la dirección de la página y pégala aquí.</div>
+      <button class="sec wide" id="aExport">Guardar el flujo (.json) en…</button>
+      <button class="primary" id="aSave">Verificar y guardar</button>
+      <div class="hint" id="aMsg"></div>
+      <div><button class="link" data-url="billing" style="margin-right:18px">Ver consumo</button><button class="link" id="bSettings">Ajustes avanzados…</button></div>
+    </div>
+  </div>
+</aside>
+
+<main>
+  <div class="row">
+    <div class="vseg" id="vseg"><button data-v="compare" class="on">Comparar</button><button data-v="before">Antes</button><button data-v="after">Después</button></div>
+    <span class="grow"></span>
+    <button class="rb" id="bCapture" title="Capturar la vista (no gasta créditos)"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+    <button class="rb" id="bPaste" title="Pegar imagen copiada (Ctrl+V)"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></svg></button>
+    <button class="rb" id="bOpen" title="Abrir el render"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="9.5" r="1.5"/></svg></button>
+    <button class="rb" id="bFolder" title="Abrir la carpeta del render"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg></button>
+    <button class="rb" id="bBig" title="Comparar en pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <div id="viewer">
+    <div id="empty"><svg viewBox="0 0 64 64"><path d="M28 8 H16 a8 8 0 0 0 -8 8 v32 a8 8 0 0 0 8 8 H28 Z" fill="none" stroke="#9A9DA6" stroke-width="5"/><path d="M34 6 H48 a10 10 0 0 1 10 10 v32 a10 10 0 0 1 -10 10 H34 Z" fill="#9A9DA6"/></svg>
+      Aquí aparecerá tu render<small>Captura la vista o pega una imagen para empezar</small></div>
+    <div id="stage" class="hidden">
+      <img id="imgB" alt=""><img id="imgA" alt="">
+      <div id="split"><i><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></i></div>
+      <span class="ptag" id="tagL" style="left:14px">Antes</span><span class="ptag" id="tagR" style="right:14px">Después</span>
+    </div>
+    <div class="ov hidden" id="busyBox" title="">
+      <svg viewBox="0 0 24 24" id="busyIcon"></svg>
+      <div class="grow"><div class="bt"><b id="phaseTitle">Enviando a RunningHub</b><span id="phaseTime"></span></div>
+        <div class="bar" id="bar"><i></i></div><div class="hint" id="phaseText"></div></div>
+    </div>
+    <div class="ov hidden" id="webBox">
+      <div class="wh"><span class="num">WEB</span><span class="ttl">Créditos gratis en RunningHub</span>
+        <button class="x" id="webX" title="Cancelar"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+      <p id="webIntro"></p>
+      <div id="webSteps"></div>
+      <div id="webWait"><i></i><span></span></div>
+      <div class="acts"><button class="ghost" id="webOpen">Abrir RunningHub</button><button class="ghost" id="webPick">Elegir el render…</button><button class="ghost" id="webCancel">Cancelar</button></div>
+    </div>
+    <div class="ov hidden" id="errBox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".6" fill="#FF6B6B"/><circle cx="15" cy="10" r=".6" fill="#FF6B6B"/><path d="M8.5 16.2c1.9-2.3 5.1-2.3 7 0"/></svg>
+      <div class="grow"><b>No se pudo generar</b><div id="errText"></div><button class="link" id="errCopy" style="font-size:12px">Copiar detalle</button></div>
+      <button class="x" id="errClose" title="Cerrar"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+    </div>
+  </div>
+  <div class="status"><svg viewBox="0 0 24 24" id="stIcon"></svg><span id="status">Listo.</span><span id="meta"></span></div>
+</main>
+</div>
+</div>
+
+<!-- Ajustes avanzados -->
+<div class="sheet" id="shSettings"><div class="box">
+  <p class="ptitle" style="margin-bottom:12px">Ajustes avanzados</p>
+  <div class="form">
+    <span>Prompt base</span><textarea id="s_base_prompt" class="txt"></textarea>
+    <span>Carpeta de salida</span><input type="text" class="txt" id="s_output_dir" placeholder="vacío = 'Refine_AI_Renders' junto al modelo">
+    <span>Captura (px lado mayor)</span><input type="text" class="txt" id="s_capture_long_side">
+    <span>Servidor</span><input type="text" class="txt" id="s_base_url">
+    <span>AI App ID (opcional)</span><input type="text" class="txt" id="s_app_id" placeholder="vacío = tu flujo (recomendado)">
+  </div>
+  <details><summary>IDs de nodos del flujo (solo si cambias el flujo)</summary>
+    <div class="form">
+      <span>Imagen</span><input type="text" class="txt" id="s_node_image"><span>Prompt</span><input type="text" class="txt" id="s_node_prompt">
+      <span>Escala</span><input type="text" class="txt" id="s_node_scale"><span>Guardar</span><input type="text" class="txt" id="s_node_save">
+      <span>Foto del lugar</span><input type="text" class="txt" id="s_node_site"><span>Semilla Klein</span><input type="text" class="txt" id="s_node_seed">
+      <span>Semilla Z-Image</span><input type="text" class="txt" id="s_node_seed_refine">
+      <span>Escala 1K</span><input type="text" class="txt" id="s_scale_1k"><span>Escala 2K</span><input type="text" class="txt" id="s_scale_2k"><span>Escala 4K</span><input type="text" class="txt" id="s_scale_4k">
+    </div></details>
+  <div class="row" style="margin-top:14px"><button class="primary grow" id="sSave">Guardar</button><button class="sec" data-close>Cancelar</button></div>
+</div></div>
+
+<!-- Comparar en grande -->
+<div class="sheet" id="bigSheet"><div class="box">
+  <div class="row" style="margin-bottom:10px"><b class="grow" id="bigTitle"></b><button class="sec" data-close>Cerrar</button></div>
+  <div id="bigView" style="flex:1 1 auto;position:relative"></div>
+  <div class="hint" style="margin-top:8px">Arrastra la barra para comparar la imagen base (izquierda) con el render (derecha).</div>
+</div></div>
+
+<script>
+"use strict";
+var RK = (function () {
+  var S = { contexts: [], moments: [], ui: {}, base_prompt: "", acct: {}, busy: false, capture: null, scene: "",
+            shown: null, hist: [], hsel: null, settings: {}, urls: {}, site_prompt: "", no_hour_prompt: "",
+            view: "compare", split: 0.5, phase: null, lastSeed: null, errDetail: "", fileUrl: null, siteUrl: null };
+  var $ = function (id) { return document.getElementById(id); };
+  var all = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+  var bridge = window.sketchup || {};
+  function call(name, arg) {
+    if (typeof bridge[name] === "function") bridge[name](typeof arg === "object" && arg !== null ? JSON.stringify(arg) : arg);
+  }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function fmt(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+  function base(p) { return String(p || "").split(/[\\/]/).pop(); }
+  var CTX = { ninguno: ["Ninguno", "M5 12a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M7 17L17 7"], selva: ["Selva", "M5 19c0-8 6-13 14-14c-1 8-6 14-14 14zM5 19l8-8"],
+    andino: ["Andino", "M2 19l7-11l4 6l3-4l6 9z"], desierto: ["Desierto", "M2 17c4-5 8-5 12 0M10 17c3-3 7-4 12-1M17 6a2 2 0 1 0 0.1 0"],
+    playa: ["Playa", "M2 15c2 2 4 2 6 0s4-2 6 0s4 2 6 0M2 19c2 2 4 2 6 0s4-2 6 0s4 2 6 0M12 4v7M12 4c-3 0-5 2-5 3M12 4c3 0 5 2 5 3"],
+    hielo: ["Hielo", "M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9 4l3 2l3-2M9 20l3-2l3 2"], urbano: ["Urbano", "M3 20V10l5-3v13M8 20V5l7-2v17M15 20V9l6 2v9M2 20h20"],
+    foto: ["Foto del lugar", ""] };
+  var CHIP_HOURS = [6, 9, 12, 15, 18, 19, 22];
+  var FACE = '<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".7" fill="C"/><circle cx="15" cy="10" r=".7" fill="C"/>';
+  function icon(kind, quiet) {
+    var c = kind === "error" ? "#FF6B6B" : "#FF5A1F", w = quiet ? 1.8 : 1.9;
+    if (kind === "queue") return '<g fill="none" stroke="' + (quiet ? "#9A9DA6" : "#ECEDF0") + '" stroke-width="' + w + '" stroke-linecap="round"' + (quiet ? ' opacity=".8"' : "") +
+      '><circle cx="12" cy="12" r="9"/><path d="M12 12V8.2"/><path class="hand" d="M12 12h3.6"/></g>';
+    if (kind === "run" || kind === "done" || kind === "error") {
+      var mouth = kind === "error" ? "M8.5 16.2c1.9-2.3 5.1-2.3 7 0" : "M8.5 14c1.9 2.3 5.1 2.3 7 0";
+      return '<g class="' + (kind === "run" ? "spin" + (quiet ? "" : " fast") : "") + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round"' +
+        (quiet && kind === "run" ? ' opacity=".75"' : "") + '>' + FACE.replace(/C/g, c) + '<path d="' + mouth + '"/></g>';
+    }
+    return "";
+  }
+  function setState(kind) { $("stIcon").innerHTML = icon(kind); $("stIcon").style.display = kind ? "" : "none"; }
+
+  // ---------- estado ----------
+  function ui() {
+    return {
+      source: document.querySelector("input[name=src]:checked").value,
+      file: $("file").value.trim(),
+      opts: { no_shadows: $("oShadow").checked, clean: $("oClean").checked, no_edges: $("oEdges").checked },
+      res: segVal("res", "2K"), context: S.ui.context || "ninguno", view: segVal("viewMode", "pie"),
+      ctx_on: $("ctxOn").classList.contains("on"), site_on: $("siteOn").checked, site_file: $("siteFile").value.trim(),
+      hour_on: $("hourOn").classList.contains("on"), hour: S.ui.hour != null ? S.ui.hour : 10,
+      extra: $("extra").value, seed_mode: segVal("seedMode", "random"), seed: +$("seed").value || 1,
+      open: { base: $("cBase").classList.contains("open"), ctx: $("cCtx").classList.contains("open"),
+              hour: $("cHour").classList.contains("open"), prompt: $("cPrompt").classList.contains("open") }
+    };
+  }
+  function segVal(id, def) { var b = document.querySelector("#" + id + " .on"); return b ? b.dataset.v : def; }
+  function setSeg(id, v) { all("#" + id + " button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === v); }); }
+  var saveTimer = null;
+  function changed() {
+    var ctx = S.ui.context, hour = S.ui.hour;
+    S.ui = ui(); S.ui.context = ctx || "ninguno"; S.ui.hour = hour != null ? hour : 10;
+    refresh();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { call("saveUi", S.ui); }, 400);
+  }
+  function momentFor(h) { h = ((h % 24) + 24) % 24; if (h < 5 || h >= 20) return 6;
+    return [h >= 8, h >= 11, h >= 14, h >= 17, h >= 19].filter(Boolean).length; }
+  function sitePhoto() { return S.ui.ctx_on !== false && S.ui.site_on && S.ui.site_file; }
+  function prompt() {
+    var u = S.ui;
+    var ctx = S.contexts.filter(function (c) { return c[0] === u.context; })[0] || S.contexts[0] || ["", "", "", ""];
+    var view = (S.views || []).filter(function (v) { return v[0] === u.view; })[0] || (S.views || [])[0] || ["", "", ""];
+    var on = u.ctx_on !== false;   // apagado: sin vista ni entorno (y sin hora = solo el prompt base)
+    var parts = [S.base_prompt, on ? view[2] : "", !on ? "" : sitePhoto() ? S.site_prompt : (u.view === "dron" ? ctx[3] : ctx[2]),
+                 u.hour_on ? (S.moments[momentFor(u.hour)] || {}).prompt : on ? S.no_hour_prompt : "", u.extra];
+    return parts.map(function (p) { return String(p || "").trim().replace(/^,+|,+$/g, "").trim(); }).filter(Boolean).join(", ");
+  }
+
+  function refresh() {
+    var u = S.ui, file = u.source === "file";
+    ["oShadow", "oClean", "oEdges"].forEach(function (id) { $(id).disabled = file; });
+    $("bCapture").disabled = S.busy;
+    $("file").disabled = !file; $("bBrowse").disabled = !file;
+    $("srcSum").textContent = file ? "Imagen propia" : "Vista activa";
+    var thumb = file ? S.fileUrl : (S.capture && S.capture.url);
+    $("thumb").style.backgroundImage = thumb ? 'url("' + thumb + '")' : "none";
+    $("thumb").title = file ? u.file : (S.capture ? "Captura de las " + S.capture.time + " · se usará al generar" : "Se capturará la vista al generar");
+    all("#ctx .tile").forEach(function (b) { b.classList.toggle("on", b.dataset.v === u.context); b.disabled = !!sitePhoto(); });
+    $("ctxOn").classList.toggle("on", u.ctx_on !== false);
+    $("ctxBody").style.display = u.ctx_on !== false && $("cCtx").classList.contains("open") ? "block" : "none";
+    $("ctxSum").textContent = u.ctx_on === false ? "Sin entorno" : (sitePhoto() ? "Foto del lugar" : (CTX[u.context] || [""])[0]) + (u.view === "dron" ? " · Dron" : u.view === "elevada" ? " · Elevada" : "");
+    $("siteBox").classList.toggle("hidden", !u.site_on);
+    $("siteName").textContent = u.site_file ? base(u.site_file) : "Elige o pega una foto";
+    $("siteName").title = u.site_file || "";
+    $("sthumb").style.backgroundImage = S.siteUrl && u.site_file ? 'url("' + S.siteUrl + '")' : "none";
+    $("hourOn").classList.toggle("on", !!u.hour_on);
+    $("hourBody").style.display = u.hour_on && $("cHour").classList.contains("open") ? "block" : "none";
+    drawDial();
+    $("final").textContent = prompt();
+    $("fixedBox").classList.toggle("hidden", u.seed_mode !== "fixed");
+    $("randomBox").classList.toggle("hidden", u.seed_mode === "fixed");
+    $("seedHint").textContent = "Cada render usa una al azar." + (S.lastSeed ? " Última: " + S.lastSeed : "");
+    $("bKeep").disabled = !S.lastSeed;
+    renderAccount();
+  }
+
+  // ---------- carta solar ----------
+  function sunPos(h) { var t = (h >= 5 && h <= 19) ? (h - 5) / 14 : 0.5, a = Math.PI * (1 - t);
+    return { x: 160 + 130 * Math.cos(a), y: 100 - 84 * Math.sin(a), t: t }; }
+  function drawDial() {
+    var h = S.ui.hour, m = momentFor(h), p = sunPos(h), s = "";
+    s += '<line x1="12" y1="100" x2="308" y2="100" stroke="#2E3139" stroke-width="1"/>';
+    s += '<path d="M30 100 A130 84 0 0 1 290 100" fill="none" stroke="#2E3139" stroke-width="6" stroke-linecap="round"/>';
+    if (m !== 6) s += '<path d="M30 100 A130 84 0 0 1 ' + p.x.toFixed(1) + " " + p.y.toFixed(1) + '" fill="none" stroke="#FF5A1F" stroke-width="6" stroke-linecap="round"/>';
+    [[30, "5 h"], [160, "12 h"], [290, "19 h"]].forEach(function (k) {
+      s += '<text x="' + k[0] + '" y="111" fill="#6C6F78" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">' + k[1] + "</text>"; });
+    if (m < 5) {
+      var sc = 0.6 + 0.75 * Math.sin(Math.PI * Math.min(1, Math.max(0, p.t))), warm = m === 0 || m === 4;
+      var col = warm ? "#FF7A3D" : "#FF5A1F", halo = warm ? "rgba(255,122,61,.22)" : "rgba(255,90,31,.14)", rays = "";
+      for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4;
+        rays += "M" + (9.5 * Math.cos(a)).toFixed(2) + " " + (9.5 * Math.sin(a)).toFixed(2) + "L" + (12.5 * Math.cos(a)).toFixed(2) + " " + (12.5 * Math.sin(a)).toFixed(2); }
+      s += '<g transform="translate(' + p.x.toFixed(1) + " " + p.y.toFixed(1) + ") scale(" + sc.toFixed(2) + ')"><circle r="15" fill="' + halo + '"/>' +
+           '<path d="' + rays + '" fill="none" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round"/><circle r="6.5" fill="' + col + '"/></g>';
+    } else {
+      s += '<g transform="translate(' + p.x.toFixed(1) + " " + p.y.toFixed(1) + ')"><circle r="14" fill="rgba(236,237,240,.07)"/>' +
+           '<path d="M2.5 -8.5 A8.5 8.5 0 1 0 8.6 4.2 A6.6 6.6 0 1 1 2.5 -8.5 Z" fill="#ECEDF0"/></g>';
+    }
+    $("dial").innerHTML = s;
+    $("clock").textContent = ("0" + h).slice(-2) + ":00";
+    $("momentName").textContent = (S.moments[m] || {}).name || "";
+    all("#chips .chip").forEach(function (c, i) { c.classList.toggle("on", i === m); });
+  }
+  function pickHour(ev) {
+    if (!S.ui.hour_on) return;
+    var r = $("dial").getBoundingClientRect(), sc = Math.min(r.width / 320, r.height / 112);
+    var x = (ev.clientX - r.left - (r.width - 320 * sc) / 2) / sc, y = (ev.clientY - r.top - (r.height - 112 * sc) / 2) / sc;
+    var a = Math.atan2(100 - y, (x - 160) / (130 / 84));
+    var h = a < 0 ? (x > 160 ? 21 : 4) : Math.round(5 + (1 - a / Math.PI) * 14);
+    setHour(h);
+  }
+  function setHour(h) { h = Math.max(0, Math.min(23, h)); if (h === S.ui.hour) return; S.ui.hour = h; changed(); }
+
+  // ---------- visor ----------
+  function View(root, big) {
+    this.root = root; this.big = big; this.b = null; this.a = null; this.mode = "compare"; this.split = 0.5;
+  }
+  function layoutStage(box, stage, ref) {
+    var W = box.clientWidth, H = box.clientHeight, iw = ref.naturalWidth || 16, ih = ref.naturalHeight || 9;
+    var s = Math.min(W / iw, H / ih), w = Math.round(iw * s), h = Math.round(ih * s);
+    stage.style.width = w + "px"; stage.style.height = h + "px";
+    stage.style.left = Math.round((W - w) / 2) + "px"; stage.style.top = Math.round((H - h) / 2) + "px";
+    var ov = all("#viewer .ov");
+    if (box.id === "viewer") ov.forEach(function (o) { o.style.bottom = (Math.round((H - h) / 2) + 16) + "px"; });
+  }
+  function showImages(before, after) {
+    S.shownB = before || null; S.shownA = after || null;
+    var has = before || after;
+    $("empty").classList.toggle("hidden", !!has);
+    $("stage").classList.toggle("hidden", !has);
+    all("#vseg button").forEach(function (b) { b.disabled = !(before && after); });
+    $("bBig").disabled = !has;
+    if (!has) { all("#viewer .ov").forEach(function (o) { o.style.bottom = "16px"; }); return; }
+    var ib = $("imgB"), ia = $("imgA");
+    ib.style.display = before ? "" : "none"; ia.style.display = after ? "" : "none";
+    if (before) ib.src = before;
+    if (after) ia.src = after;
+    S.split = 0.5;
+    var ref = after ? ia : ib;
+    var go = function () { layoutStage($("viewer"), $("stage"), ref); applyView(); };
+    if (ref.complete && ref.naturalWidth) go(); else ref.onload = go;
+    applyView();
+  }
+  function applyView() {
+    var both = S.shownB && S.shownA, mode = both ? S.view : (S.shownA ? "after" : "before");
+    var ia = $("imgA");
+    $("imgB").style.display = S.shownB && mode !== "after" ? "" : "none";
+    ia.style.display = S.shownA && mode !== "before" ? "" : "none";
+    ia.style.clipPath = mode === "compare" ? "inset(0 0 0 " + (S.split * 100) + "%)" : "none";
+    $("split").style.display = mode === "compare" ? "" : "none";
+    $("split").style.left = (S.split * 100) + "%";
+    $("tagL").style.display = both ? "" : "none";
+    $("tagL").textContent = mode === "after" ? "Después" : "Antes";
+    $("tagR").style.display = both && mode === "compare" ? "" : "none";
+    $("stage").style.cursor = mode === "compare" ? "ew-resize" : "default";
+  }
+  function setView(v) { S.view = v; setSeg("vseg", v); applyView(); }
+  function bindStage(stage, getMode, setSplit) {
+    var drag = false;
+    stage.addEventListener("pointerdown", function (ev) { if (getMode() !== "compare") return; drag = true; stage.setPointerCapture(ev.pointerId); move(ev); });
+    stage.addEventListener("pointermove", function (ev) { if (drag) move(ev); });
+    stage.addEventListener("pointerup", function () { drag = false; });
+    function move(ev) { var r = stage.getBoundingClientRect(); setSplit(Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width))); }
+  }
+
+  function showItem(item, label) {
+    S.shown = item;
+    showImages(item && item.base_url, item && item.url);
+    ["bOpen", "bFolder"].forEach(function (id) { $(id).disabled = !item; });
+    if (!item) return;
+    meta(item);
+    if (!S.busy) { setState("done"); hideError(); status(label || base(item.result)); }
+  }
+  function meta(item) {
+    var p = [];
+    if (item.seed) p.push("Variación " + item.seed);
+    if (item.res) p.push(item.res);
+    if (item.run) p.push(fmt(item.run));
+    var t = p.join(" · ") + (item.cost ? " · " + costText(item) : "") + (item.via === "web" ? " · web · créditos gratis" : "");
+    $("meta").textContent = t;
+    $("meta").title = item.queue >= 5 ? "Esperó " + fmt(item.queue) + " en cola" : "";
+  }
+  function status(text, err) { $("status").textContent = text; $("status").title = text; $("status").classList.toggle("err", !!err); }
+  function hideError() { $("errBox").classList.add("hidden"); if ($("go").textContent === "Reintentar") $("go").textContent = "Generar render"; }
+
+  // ---------- cuenta ----------
+  function renderAccount() {
+    var a = S.acct, el = $("coins");
+    goHint();
+    if (!a.has_key) { el.innerHTML = '<i style="background:#FF6B6B"></i><span style="color:#ECEDF0">Conectar cuenta</span>'; return; }
+    if (a.coins == null) { el.innerHTML = '<i></i><span>Cuenta conectada</span>'; return; }
+    var tag = S.ui.res || "2K", cost = (a.cost || {})[tag], t = "créditos", c = "#4CC38A";
+    if (cost) { var n = Math.floor(a.coins / cost); c = n < 1 ? "#FF6B6B" : (n < 3 ? "#E0B050" : "#4CC38A"); t += " · ≈ " + n + " en " + tag; }
+    if (a.tasks) t += " · " + a.tasks + " en curso";
+    el.innerHTML = '<i style="background:' + c + '"></i><b>' + esc(credits(a.coins)) + "</b><span>" + esc(t) + "</span>";
+    el.title = "Créditos de RunningHub" + (a.updated ? " · actualizado a las " + a.updated : "") + " · clic para actualizar";
+  }
+  // 880 -> "880" · 12.5 -> "12.5"
+  function credits(v) { var n = Math.round(Number(v) * 100) / 100; return isNaN(n) ? String(v) : String(n); }
+  // los renders anteriores al cambio de RunningHub se midieron en RH coins
+  function costText(it) { return credits(it.cost) + (it.cost_unit === "credits" ? " créditos" : " RH coins"); }
+  function reloadCredits(manual) {
+    if (!S.acct || !S.acct.has_key) { if (manual) tab("cuenta"); return; }
+    S.acctAsked = Date.now(); call("refreshAccount", manual ? "manual" : "auto");
+  }
+  function goHint() {
+    if (S.busy) { $("goHint").textContent = "Puedes seguir trabajando en SketchUp"; return; }
+    var tag = S.ui.res || "2K", cost = ((S.acct || {}).cost || {})[tag], time = ((S.acct || {}).time || {})[tag], p = [];
+    if (cost) p.push("≈ " + credits(cost) + " créditos");
+    if (time) p.push("~" + fmt(time));
+    $("goHint").textContent = p.length ? p.join(" · ") : "1K rápido · 2K equilibrio · 4K máximo detalle";
+  }
+  function tab(name) {
+    all(".tab").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === name); });
+    $("pCrear").classList.toggle("hidden", name !== "crear");
+    $("pHistorial").classList.toggle("hidden", name !== "historial");
+    $("pCuenta").classList.toggle("hidden", name !== "cuenta");
+    if (name === "historial") call("history", "");
+    if (name === "cuenta") openAccount();
+    S.tab = name;
+  }
+
+  // ---------- pegar ----------
+  function readBlob(blob, target, name) {
+    var fr = new FileReader();
+    fr.onload = function () { call("pasteData", { target: target, dataUrl: fr.result, name: name || "" }); };
+    fr.readAsDataURL(blob);
+  }
+  function pasteButton(target) {
+    if (navigator.clipboard && navigator.clipboard.read) {
+      navigator.clipboard.read().then(function (items) {
+        for (var i = 0; i < items.length; i++) {
+          var type = items[i].types.filter(function (t) { return t.indexOf("image/") === 0; })[0];
+          if (type) return items[i].getType(type).then(function (b) { readBlob(b, target); });
+        }
+        call("pasteNative", target);
+      }).catch(function () { call("pasteNative", target); });
+    } else call("pasteNative", target);
+  }
+  document.addEventListener("paste", function (ev) {
+    var ae = document.activeElement || {};
+    var inText = /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ["text", "password", "number", "textarea"].indexOf(ae.type || "text") >= 0;
+    var target = /site/i.test(ae.id || "") ? "site" : "main";
+    var dt = ev.clipboardData, file = null;
+    if (dt) for (var i = 0; i < dt.items.length; i++) if (dt.items[i].kind === "file" && /^image\//.test(dt.items[i].type)) { file = dt.items[i].getAsFile(); break; }
+    if (file) { ev.preventDefault(); readBlob(file, target, file.name); return; }
+    if (!inText) { ev.preventDefault(); call("pasteNative", target); }
+  });
+  function copyText(t) {
+    var ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) { /* nada */ }
+    document.body.removeChild(ta);
+  }
+
+  // ---------- eventos ----------
+  function bind() {
+    all("input[name=src], #oShadow, #oClean, #oEdges, #siteOn").forEach(function (el) { el.addEventListener("change", changed); });
+    ["file", "extra"].forEach(function (id) { $(id).addEventListener("input", changed); });
+    $("seed").addEventListener("input", function () { var v = $("seed").value.replace(/[^0-9]/g, "").slice(0, 6); if (v !== $("seed").value) $("seed").value = v; changed(); });
+    all("[data-toggle]").forEach(function (h) { h.addEventListener("click", function (e) {
+      if (e.target.closest(".switch")) return; $(h.dataset.toggle).classList.toggle("open"); changed(); }); });
+    $("hourOn").onclick = function () { $("hourOn").classList.toggle("on"); changed(); };
+    $("ctxOn").onclick = function () { $("ctxOn").classList.toggle("on"); changed(); };
+    $("res").onclick = function (e) { if (e.target.dataset.v) { setSeg("res", e.target.dataset.v); changed(); } };
+    $("seedMode").onclick = function (e) { if (e.target.dataset.v) { setSeg("seedMode", e.target.dataset.v); changed(); } };
+    $("viewMode").onclick = function (e) { var b = e.target.closest("button"); if (b && b.dataset.v) { setSeg("viewMode", b.dataset.v); changed(); } };
+    $("ctx").onclick = function (e) { var b = e.target.closest("button"); if (b && !b.disabled) { S.ui.context = b.dataset.v; changed(); } };
+    $("chips").onclick = function (e) { var b = e.target.closest(".chip"); if (b) setHour(+b.dataset.h); };
+    $("vseg").onclick = function (e) { var b = e.target.closest("button"); if (b && !b.disabled) setView(b.dataset.v); };
+    $("bCapture").onclick = function () { call("capture", { opts: ui().opts }); };
+    $("bBrowse").onclick = function () { call("browse", "main"); };
+    $("bSite").onclick = function () { call("browse", "site"); };
+    $("bPaste").onclick = function () { pasteButton("main"); };
+    $("bSitePaste").onclick = function () { pasteButton("site"); };
+    $("go").onclick = function () {
+      if (S.busy) { status("Cancelando…"); call("cancel", ""); return; }
+      S.ui = Object.assign(ui(), { context: S.ui.context, hour: S.ui.hour }); call("generate", { ui: S.ui }); };
+    $("coins").onclick = function () { reloadCredits(true); };
+    $("goWeb").onclick = function () {
+      if (S.web) { call("webCancel", ""); return; }
+      if (S.busy) { status("Espera a que termine el render en curso."); return; }
+      S.ui = Object.assign(ui(), { context: S.ui.context, hour: S.ui.hour }); call("startWeb", { ui: S.ui }); };
+    $("webSteps").onclick = function (e) { var b = e.target.closest("button"); if (b) call("webCopy", b.dataset.c); };
+    $("webOpen").onclick = function () { call("webOpen", ""); };
+    $("webPick").onclick = function () { call("webPick", ""); };
+    $("webCancel").onclick = $("webX").onclick = function () { call("webCancel", ""); };
+    $("reload").onclick = function () { reloadCredits(true); };
+    // el saldo cambia en la web (recargas, otros renders): se vuelve a leer al volver al panel y cada 2 minutos
+    window.addEventListener("focus", function () { if (Date.now() - (S.acctAsked || 0) > 30000) reloadCredits(false); });
+    setInterval(function () { if (!document.hidden) reloadCredits(false); }, 120000);
+    all(".tab").forEach(function (b) { b.onclick = function () { tab(b.dataset.tab); }; });
+    $("bSettings").onclick = function () { fillSettings(); $("shSettings").classList.add("show"); };
+    $("bOpen").onclick = function () { S.shown && call("openPath", S.shown.result); };
+    $("bFolder").onclick = function () { S.shown && call("openFolder", S.shown.result); };
+    $("bBig").onclick = openBig;
+    $("stage").ondblclick = openBig;
+    $("bKeep").onclick = function () { if (S.lastSeed) keepSeed(S.lastSeed); };
+    $("errClose").onclick = hideError;
+    $("errCopy").onclick = function () { copyText(S.errDetail || $("errText").textContent); $("errCopy").textContent = "Copiado";
+      setTimeout(function () { $("errCopy").textContent = "Copiar detalle"; }, 2000); };
+    bindStage($("stage"), function () { return S.shownB && S.shownA ? S.view : ""; }, function (f) { S.split = f; applyView(); });
+    var dial = $("dial"), dragging = false;
+    dial.addEventListener("pointerdown", function (ev) { dragging = true; dial.setPointerCapture(ev.pointerId); pickHour(ev); });
+    dial.addEventListener("pointermove", function (ev) { if (dragging) pickHour(ev); });
+    dial.addEventListener("pointerup", function () { dragging = false; });
+    dial.addEventListener("wheel", function (ev) { if (!S.ui.hour_on) return; ev.preventDefault(); setHour(S.ui.hour + (ev.deltaY < 0 ? 1 : -1)); });
+    window.addEventListener("resize", function () {
+      if (!$("stage").classList.contains("hidden")) layoutStage($("viewer"), $("stage"), S.shownA ? $("imgA") : $("imgB"));
+      if ($("bigSheet").classList.contains("show")) layoutBig();
+    });
+    document.addEventListener("click", function (e) {
+      var u = e.target.closest("[data-url]"); if (u) { e.preventDefault(); call("openUrl", S.urls[u.dataset.url] || ""); }
+      if (e.target.closest("[data-close]")) e.target.closest(".sheet").classList.remove("show");
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") all(".sheet").forEach(function (s) { s.classList.remove("show"); }); });
+    var KEY_RE = /^[A-Za-z0-9_\-]{20,80}$/;
+    S.setKey = function (t, force) {
+      t = String(t || "").trim();
+      if (KEY_RE.test(t)) { $("aKey").value = t; $("aMsg").innerHTML = "API key pegada. Pulsa «Verificar y guardar»."; }
+      else if (force) $("aMsg").innerHTML = "Lo que hay en el portapapeles no parece una API key. En RunningHub usa el botón de copiar junto a tu clave.";
+    };
+    $("aPaste").onclick = function () {
+      if (navigator.clipboard && navigator.clipboard.readText)
+        navigator.clipboard.readText().then(function (t) { if (KEY_RE.test(String(t).trim())) S.setKey(t, true); else call("pasteKey", "force"); })
+          .catch(function () { call("pasteKey", "force"); });
+      else call("pasteKey", "force");
+    };
+    $("aWfPaste").onclick = function () {
+      if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { $("aWf").value = String(t).trim(); }).catch(function () {});
+    };
+    window.addEventListener("focus", function () { if (S.tab === "cuenta" && !$("aKey").value) call("pasteKey", ""); });
+    $("aEye").onclick = function () { $("aKey").type = $("aKey").type === "password" ? "text" : "password"; };
+    $("aSave").onclick = function () { call("saveAccount", { api_key: $("aKey").value.trim(), workflow_id: $("aWf").value.trim() }); };
+    $("aExport").onclick = function () { call("exportFlow", ""); };
+    $("sSave").onclick = function () {
+      var d = {}; all("[id^=s_]").forEach(function (el) { d[el.id.slice(2)] = el.value; });
+      call("saveSettings", d); $("shSettings").classList.remove("show"); };
+    $("hSeed").onclick = function () { if (S.hsel) keepSeed(S.hsel.seed); };
+    $("hBase").onclick = function () { if (S.hsel && S.hsel.base) call("useBase", S.hsel.base); };
+    $("hDel").onclick = function () { S.hsel && call("historyRemove", S.hsel.result); };
+  }
+  function keepSeed(seed) { setSeg("seedMode", "fixed"); $("seed").value = seed; changed();
+    status("Variación " + seed + " fijada: el próximo render la repetirá."); }
+  function openAccount(step) {
+    $("aKey").value = ""; $("aKey").placeholder = S.acct.has_key ? "(ya tienes una clave guardada; pega otra para cambiarla)" : "Pega tu API key de RunningHub";
+    $("aWf").value = S.acct.workflow_id || "";
+    if (!$("aMsg").dataset.keep) $("aMsg").innerHTML = !S.acct.has_key ? dot("#FF6B6B") + "Sin cuenta conectada"
+      : (!S.acct.workflow_id ? dot("#E0B050") + "Cuenta conectada · falta el Workflow ID de tu flujo" : dot("#4CC38A") + "Conectada · sirve en los tres programas");
+    setTimeout(function () { (step === 4 ? $("aWf") : $("aKey")).focus(); }, 50);
+  }
+  function dot(c) { return '<span class="dot" style="background:' + c + '"></span>'; }
+  function fillSettings() { Object.keys(S.settings).forEach(function (k) { var el = $("s_" + k); if (el) el.value = S.settings[k]; }); }
+  function openBig() {
+    if (!S.shownA && !S.shownB) return;
+    $("bigTitle").textContent = S.shown ? base(S.shown.result) : "Imagen base";
+    var v = $("bigView");
+    v.innerHTML = '<div id="bigStage" style="position:absolute;overflow:hidden;border-radius:14px;background:#000;cursor:ew-resize;touch-action:none">' +
+      (S.shownB ? '<img id="bigB" src="' + esc(S.shownB) + '" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none">' : "") +
+      (S.shownA ? '<img id="bigA" src="' + esc(S.shownA) + '" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;clip-path:inset(0 0 0 50%)">' : "") +
+      (S.shownA && S.shownB ? '<div id="bigSplit" style="position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#FF5A1F"></div>' : "") + "</div>";
+    $("bigSheet").classList.add("show");
+    var ref = $("bigA") || $("bigB");
+    var go = function () { layoutBig(); };
+    if (ref.complete && ref.naturalWidth) go(); else ref.onload = go;
+    if ($("bigA") && $("bigB")) bindStage($("bigStage"), function () { return "compare"; }, function (f) {
+      $("bigA").style.clipPath = "inset(0 0 0 " + (f * 100) + "%)"; $("bigSplit").style.left = (f * 100) + "%"; });
+  }
+  function layoutBig() { var ref = $("bigA") || $("bigB"); if (ref) layoutStage($("bigView"), $("bigStage"), ref); }
+
+  function selectHist(i) {
+    S.hsel = S.hist[i] || null;
+    all(".hi").forEach(function (el, j) { el.classList.toggle("sel", j === i); });
+    ["hSeed", "hBase", "hDel"].forEach(function (id) { $(id).disabled = !S.hsel; });
+    if (S.hsel) showItem(S.hsel);
+  }
+  function histTitle(h) {
+    var p = [h.res + (h.seed ? " · v" + h.seed : (h.via === "web" ? " · web" : ""))];
+    if (h.context && h.context !== "ninguno") p.push((CTX[h.context] || [h.context])[0]);
+    if (h.hour != null && h.hour !== "") p.push(("0" + h.hour).slice(-2) + ":00");
+    return p.join(" · ");
+  }
+  function histMeta(h) {
+    var p = [h.time || "", h.app || ""]; if (h.cost) p.push(costText(h)); if (h.via === "web") p.push("web · créditos gratis");
+    return p.filter(Boolean).join(" · ");
+  }
+
+  // ---------- phase ----------
+  var tick = null;
+  function phase(m) {
+    var s = m.state, box = $("busyBox"), bar = $("bar");
+    if (s === "QUEUED" || s === "WAIT_SLOT") {
+      $("phaseTitle").textContent = s === "WAIT_SLOT" ? "Esperando turno en tu cuenta" : "En cola en RunningHub";
+      $("phaseText").textContent = s === "WAIT_SLOT" ? "Tienes otra tarea en curso en RunningHub; esta se enviará cuando termine."
+        : "Esperando una máquina libre. Empieza solo.";
+      box.title = "En horas de alta demanda las cuentas sin plan prioritario esperan turno. No cierres SketchUp: el render empieza solo.";
+      $("busyIcon").innerHTML = icon("queue", true); setState("queue"); status("En espera · tu render está en cola");
+      bar.classList.remove("ind"); bar.firstChild.style.width = "5%";
+      S.phase = { kind: "queue", base: m.queue || 0, since: Date.now() };
+      box.classList.remove("hidden");
+    } else if (s === "RUNNING") {
+      $("phaseTitle").textContent = "Generando";
+      $("phaseText").textContent = m.queue >= 5 ? "Esperó " + fmt(m.queue) + " en cola." : "Sin espera en cola.";
+      box.title = "";
+      if (!S.phase || S.phase.kind !== "run") { $("busyIcon").innerHTML = icon("run", true); setState("run"); }
+      status("Generando…");
+      S.phase = { kind: "run", base: m.run || 0, since: Date.now(), est: m.est };
+      box.classList.remove("hidden");
+    } else { box.classList.add("hidden"); S.phase = null; }
+    tickPhase();
+  }
+  function tickPhase() {
+    var p = S.phase; if (!p) return;
+    var secs = p.base + (Date.now() - p.since) / 1000, bar = $("bar");
+    if (p.kind === "queue") { $("phaseTime").textContent = fmt(secs); return; }
+    if (p.est) { $("phaseTime").textContent = fmt(secs) + " / ~" + fmt(p.est); bar.classList.remove("ind");
+      bar.firstChild.style.width = Math.min(98, 8 + secs / p.est * 90) + "%"; }
+    else { $("phaseTime").textContent = fmt(secs); bar.classList.add("ind"); }
+  }
+  // ---------- generar en la web ----------
+  function webStart(m) {
+    S.web = m; hideError(); if (m.before) showImages(m.before, null); $("meta").textContent = "";
+    $("webIntro").textContent = "Preparando tu flujo: subiendo la imagen a tu espacio de RunningHub (no gasta créditos)…";
+    $("webSteps").innerHTML = ""; $("webWait").classList.add("hidden"); $("webOpen").classList.add("hidden"); $("webPick").classList.add("hidden");
+    $("webBox").classList.remove("hidden");
+    $("goWeb").textContent = "Cancelar (web)"; $("goWeb").classList.add("on"); $("go").disabled = true;
+    setState("queue");
+  }
+  function webReady(m) {
+    if (!S.web) return;
+    var w = S.web, n = 1, steps = [];
+    $("webIntro").textContent = "Con la API solo se gastan créditos pagados; en la web también sirven los gratuitos. En la pestaña de RunningHub que se abrió:";
+    steps.push([n++ + ". Arrastra el flujo listo al lienzo de RunningHub" + (m.uploaded ? " (ya trae tu imagen, prompt, hora y escala)." : ".") + " Está seleccionado en la carpeta que se abrió.", "Mostrar archivo", "show"]);
+    if (!m.uploaded) {
+      steps.push([n++ + ". Haz clic en el nodo «IMAGEN» y pulsa Ctrl+V.", "Copiar imagen", "image"]);
+      if (w.site) steps.push([n++ + ". Haz clic en «FOTO DEL LUGAR» y pega la foto.", "Copiar foto", "site"]);
+    }
+    steps.push([n++ + ". Pulsa Run.", null]);
+    steps.push([n++ + ". En el nodo naranja «SIN MARCA»: clic derecho > Open Image y, en la pestaña que se abre, clic derecho > Copiar imagen (o Guardar imagen). La traigo sola al comparador.", null]);
+    $("webSteps").innerHTML = steps.map(function (s) {
+      return '<div class="st"><span>' + esc(s[0]) + "</span>" + (s[1] ? '<button class="ghost" data-c="' + s[2] + '">' + esc(s[1]) + "</button>" : "") + "</div>";
+    }).join("");
+    $("webWait").lastChild.textContent = "Esperando el render (Descargas o portapapeles)…";
+    ["webWait", "webOpen", "webPick"].forEach(function (id) { $(id).classList.remove("hidden"); });
+  }
+  function webEnd() {
+    S.web = null; $("webBox").classList.add("hidden");
+    $("goWeb").textContent = "Generar en la web · créditos gratis"; $("goWeb").classList.remove("on"); $("go").disabled = false;
+    setState("");
+  }
+  function setBusy(b, before) {
+    S.busy = b; $("go").textContent = b ? "Cancelar" : "Generar render"; $("go").classList.toggle("busy", b);
+    $("bCapture").disabled = b;
+    clearInterval(tick);
+    if (b) {
+      hideError(); tick = setInterval(tickPhase, 1000);
+      if (before) showImages(before, null);
+      $("meta").textContent = "";
+      $("phaseTitle").textContent = "Enviando a RunningHub"; $("phaseText").textContent = "Subiendo la imagen…"; $("phaseTime").textContent = "";
+      $("bar").classList.remove("ind"); $("bar").firstChild.style.width = "2%";
+      $("busyIcon").innerHTML = icon("queue", true); setState("queue");
+      $("busyBox").classList.remove("hidden");
+    } else { $("busyBox").classList.add("hidden"); S.phase = null; }
+    goHint(); refresh();
+  }
+
+  // ---------- mensajes desde SketchUp ----------
+  function recv(m) {
+    switch (m.type) {
+      case "init":
+        S.contexts = m.contexts; S.views = m.views || []; S.moments = m.moments; S.base_prompt = m.base_prompt; S.site_prompt = m.site_prompt;
+        S.no_hour_prompt = m.no_hour_prompt; S.capture = m.capture; S.settings = m.settings; S.urls = m.urls;
+        $("badge").textContent = m.channel; $("scene").textContent = m.scene || "";
+        $("ctx").innerHTML = m.contexts.map(function (c) {
+          var d = CTX[c[0]] || [c[1], ""];
+          return '<button class="tile" data-v="' + c[0] + '" title="' + esc(c[2]) + '"><svg viewBox="0 0 24 24"><path d="' + d[1] + '"/></svg><span>' + esc(d[0]) + "</span></button>"; }).join("");
+        $("chips").innerHTML = m.moments.map(function (mo, i) { return '<button class="chip" data-h="' + CHIP_HOURS[i] + '">' + esc(mo.name) + "</button>"; }).join("");
+        var u = m.ui || {};
+        document.querySelector("input[name=src][value=" + (u.source === "file" ? "file" : "view") + "]").checked = true;
+        $("file").value = u.file || ""; S.fileUrl = u.file_url || null;
+        if (u.opts) { $("oShadow").checked = u.opts.no_shadows !== false; $("oClean").checked = u.opts.clean !== false; $("oEdges").checked = u.opts.no_edges !== false; }
+        setSeg("res", u.res || "2K"); setSeg("seedMode", u.seed_mode === "fixed" ? "fixed" : "random");
+        setSeg("viewMode", ["pie", "elevada", "dron"].indexOf(u.view) >= 0 ? u.view : "pie");
+        $("seed").value = u.seed || 1; $("extra").value = u.extra || "";
+        $("siteOn").checked = !!u.site_on; $("siteFile").value = u.site_file || ""; S.siteUrl = u.site_url || null;
+        $("hourOn").classList.toggle("on", !!u.hour_on);
+        $("ctxOn").classList.toggle("on", u.ctx_on !== false);
+        var op = u.open || {};
+        [["base", "cBase"], ["ctx", "cCtx"], ["hour", "cHour"], ["prompt", "cPrompt"]].forEach(function (k) {
+          if (op[k[0]] != null) $(k[1]).classList.toggle("open", !!op[k[0]]); });
+        S.ui = ui(); S.ui.context = u.context || "ninguno"; S.ui.hour = u.hour != null ? +u.hour : 10;
+        setBusy(!!m.busy);
+        if (m.last) { S.lastSeed = m.last.seed; showItem(m.last, "Última generación · " + base(m.last.result)); }
+        else if (S.capture && S.ui.source !== "file") showImages(S.capture.url, null);
+        refresh();
+        break;
+      case "account": S.acct = m; renderAccount(); goHint(); break;
+      case "acctBusy":
+        var rb = $("reload"); clearTimeout(S.okT);
+        rb.classList.toggle("spin", !!m.on); rb.classList.remove("ok");
+        if (!m.on && m.ok) { rb.classList.add("ok"); S.okT = setTimeout(function () { rb.classList.remove("ok"); }, 1200); }
+        break;
+      case "status": status(m.text); break;
+      case "scene": $("scene").textContent = m.scene || ""; break;
+      case "busy": setBusy(m.busy, m.before); break;
+      case "webStart": webStart(m); break;
+      case "webEnd": webEnd(); break;
+      case "webReady": webReady(m); break;
+      case "phase": phase(m); break;
+      case "captured":
+        S.capture = m.capture; if (m.scene) $("scene").textContent = m.scene;
+        document.querySelector("input[name=src][value=view]").checked = true;
+        changed(); if (!S.busy) { showImages(m.capture.url, null); setState(""); hideError(); }
+        break;
+      case "picked":
+        if (m.target === "site") { $("siteFile").value = m.path; $("siteOn").checked = true; S.siteUrl = m.url; }
+        else { document.querySelector("input[name=src][value=file]").checked = true; $("file").value = m.path; S.fileUrl = m.url;
+          if (!S.busy) { showImages(m.url, null); setState(""); hideError(); }
+          status(m.pasted ? "Imagen pegada. Se usará como imagen base." : "Imagen elegida. Se usará como imagen base."); }
+        changed(); break;
+      case "useBase": document.querySelector("input[name=src][value=file]").checked = true; $("file").value = m.path; S.fileUrl = m.url;
+        changed(); status("Imagen base cargada desde el historial."); break;
+      case "done":
+        S.lastSeed = m.item.seed; setView("compare"); showItem(m.item);
+        status("Listo · " + base(m.item.result) + (m.note ? "  ·  " + m.note : "")); refresh();
+        if (S.tab === "historial") call("history", "");
+        break;
+      case "failed":
+        if (m.text === "Cancelado") { status("Cancelado."); setState(""); break; }
+        status("Error · el render no se generó", true); setState("error");
+        $("errText").textContent = m.text; S.errDetail = m.detail || m.text;
+        $("errBox").classList.remove("hidden"); $("go").textContent = "Reintentar";
+        break;
+      case "cost": if (S.shown && m.coins) { S.shown.cost = m.coins; S.shown.cost_unit = "credits"; meta(S.shown); } break;
+      case "needAccount": tab("cuenta"); openAccount(m.step); break;
+      case "accountMsg": $("aMsg").innerHTML = m.html; $("aMsg").dataset.keep = "1"; break;
+      case "keyText": if (S.setKey) S.setKey(m.text, m.force); break;
+      case "settingsSaved": S.settings = m.settings; S.base_prompt = m.base_prompt; refresh(); break;
+      case "history":
+        S.hist = m.items;
+        $("hCount").textContent = m.items.length ? m.items.length + " generaciones · compartido entre 3ds Max, SketchUp y Revit" : "Todavía no hay generaciones.";
+        $("hList").innerHTML = m.items.map(function (h, i) {
+          return '<button class="hi" data-i="' + i + '" title="' + esc(h.prompt || "") + '"><img loading="lazy" src="' + esc(h.url) + '"><span><b>' + esc(histTitle(h)) +
+            "</b><span>" + esc(histMeta(h)) + "</span></span></button>"; }).join("");
+        all(".hi").forEach(function (el) { el.onclick = function () { selectHist(+el.dataset.i); }; });
+        selectHist(m.items.length ? 0 : -1); break;
+    }
+  }
+
+  // espacio entre elementos en versiones antiguas de SketchUp (sin "gap" en flex)
+  (function () { var d = document.createElement("div"); d.style.display = "flex"; d.style.flexDirection = "column"; d.style.rowGap = "1px";
+    d.appendChild(document.createElement("div")); d.appendChild(document.createElement("div")); document.body.appendChild(d);
+    if (d.scrollHeight !== 1) document.documentElement.classList.add("nogap"); document.body.removeChild(d); })();
+  bind();
+  S.ui = ui(); S.ui.context = "ninguno"; S.ui.hour = 10; refresh(); setState(""); showImages(null, null);
+  if (window.sketchup) call("ready", "");
+  return { recv: recv, state: S, prompt: prompt, ui: function () { return S.ui; } };
+})();
+</script>
+</body>
+</html>
