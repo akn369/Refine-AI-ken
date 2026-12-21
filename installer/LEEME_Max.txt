@@ -1,0 +1,76 @@
+REFINE AI.ken v0.9.19 BETA · 3ds Max -> RunningHub
+================================================
+
+NOVEDADES
+  - El modo API usa la AI App pública de Refine AI.ken en RunningHub (ID 2114488147722715138).
+    Solo necesitas tu API key: ya no hace falta subir el flujo a tu espacio ni pegar un Workflow ID.
+    Si prefieres tu propio flujo, deja vacío «AI App ID» en Cuenta > Ajustes avanzados y usa tu
+    Workflow ID. La app puede no estar disponible unos minutos cuando se actualiza (revisión de
+    RunningHub); mientras tanto usa «Generar en la web · créditos gratis».
+  - «Generar en la web · créditos gratis» abre el workflow público de Refine AI.ken
+    (runninghub.ai/workflow/2134806694889885698) si no tienes tu propio Workflow ID: arrastra ahí el
+    flujo listo y pulsa Run, sin subir nada a tu espacio.
+  - Interruptor en «02 · Entorno»: apagado no agrega entorno, vista de cámara ni foto del lugar.
+    Si además apagas «03 · Luz y hora», el prompt queda solo con el prompt base (más tus
+    indicaciones, si escribes alguna): el render base sin nada agregado.
+  - Vista de la cámara (tarjeta 02 · Entorno), con iconos: persona = A pie · ojo = Elevada ·
+    dron = Dron (el nombre aparece al pasar el mouse). El prompt ancla la altura y el
+    ángulo de la cámara y el edificio; en «Dron» el entorno se describe visto desde arriba, para que
+    una vista aérea no se convierta en un paisaje sin el edificio.
+  - En la web, para imágenes grandes: en «SIN MARCA» clic derecho > Open Image y, en la pestaña que se
+    abre, clic derecho > Copiar imagen (o Guardar imagen). El panel la trae sola.
+  - «Generar en la web · créditos gratis» (botón bajo «Generar render»): con la API solo se gastan
+    créditos pagados, pero en la web de RunningHub también sirven los gratuitos. Configura en el panel
+    entorno, hora, prompt, resolución y variación, y pulsa el botón: el panel sube tu imagen a tu
+    espacio de RunningHub (no gasta créditos), arma tu flujo ya configurado y abre RunningHub.
+      1. Arrastra el flujo listo (_flujo.json) al lienzo de RunningHub. Queda seleccionado en la
+         carpeta que se abre; en 3ds Max, Revit y Archicad también puedes arrastrar «Arrastrar flujo».
+      2. Pulsa Run.
+      3. En el nodo naranja «SIN MARCA» (vista previa, sin marca de agua): clic derecho > Open Image
+         y, en la pestaña nueva, Copiar imagen (o Guardar imagen). El panel la trae sola.
+    El flujo de la web es tu versión más reciente, ordenada por etapas (1 Imagen base, 2 Flux Klein,
+    3 Z-Image, 4 SeedVR2, 5 Resultado), sin nodos de prueba. La comparación antes / después se hace
+    en el panel del plugin.
+    Si tu navegador guarda en otra carpeta, usa «Elegir el render…».
+  - Créditos: RunningHub cambió los «RH coins» por créditos. El panel muestra los mismos créditos
+    que la web («Credits package» en tu perfil), no los coins antiguos. Junto al saldo hay un botón ↻
+    para volver a leerlos al momento; además se actualizan solos al volver al panel, cada 2 minutos
+    y después de cada render. El costo por render se vuelve a medir desde cero, ya en créditos.
+  - Si sale «No te alcanzan los créditos pagados» (código 821): con la API solo se gastan créditos
+    comprados, los gratuitos no sirven. Recarga en RunningHub > tu perfil > Credits package > Top up.
+  - Interfaz nueva (la del diseño aprobado): ventana tipo frame buffer con el visor a la derecha,
+    Comparar / Antes / Después, y pestañas Crear · Historial · Cuenta.
+  - Icono en la barra de herramientas (como V-Ray o Corona): ya no hay menú de texto arriba.
+    Si cierras la barra, vuelve con Customize > Customize User Interface > categoría
+    «Refine AI.ken» > «Mostrar barra Refine AI.ken» (o arrastra la acción a cualquier barra).
+  - Estado del render: reloj cuando está en cola, carita que gira mientras genera,
+    carita quieta al terminar y triste en rojo si hay error.
+  - Luz y hora: arco con sol (cambia de tamaño según la hora) y luna de noche.
+  - Variación fija: escribe el número que quieras. Aleatoria: «Fijar la última».
+  - Arrastra una imagen al panel o pégala (Ctrl+V) para usarla como base.
+
+INSTALAR
+  1. Cierra 3ds Max y ejecuta Refine_AI_ken_Setup_v0.9.14_BETA.exe. Elige tu versión de 3ds Max.
+  2. Abre 3ds Max: el icono naranja aparece al final de la barra de herramientas de arriba.
+  3. El flujo queda en  Documentos\Refine AI.ken\Refine AI.ken Contextos API.json
+     (si Documentos está protegido, en la carpeta del plugin).
+
+SUBIR EL FLUJO A RUNNINGHUB (una sola vez)
+  1. Entra a runninghub.ai y arrastra "Refine AI.ken Contextos API.json" a la página (se abre en tu workspace).
+  2. En "IMAGEN (nodo 262)" sube una captura cualquiera; en "FOTO DEL LUGAR (nodo 296)" sube sin_foto.png.
+  3. Pulsa Guardar y luego Ejecutar una vez. Espera a que termine.
+  4. Copia la dirección de esa página (…/workflow/2114…).
+  5. En 3ds Max: panel Refine AI.ken > pestaña Cuenta > Workflow ID > Pegar > Verificar y guardar.
+     Debe decir "flujo encontrado".
+  Cada vez que abras un enlace público del flujo, RunningHub crea una copia con otro ID:
+  usa siempre el ID de la copia que guardaste y corriste.
+
+NODOS QUE CAMBIA EL PLUGIN
+  262 imagen · 296 foto del lugar · 236 prompt · 238 escala (1/2/4) · 263 y 248 variación
+  Sin foto del lugar, el plugin envía una imagen gris de 64 px y esa parte del flujo se apaga sola.
+
+SI ALGO FALLA
+  810  El flujo no está guardado o no se corrió una vez desde la web.
+  380  Workflow ID equivocado.
+  "no es el flujo de Refine AI.ken"  El ID es de otro flujo.
+  "versión anterior (sin foto del lugar)"  Subiste el flujo viejo; sube el de Contextos.
